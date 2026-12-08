@@ -71,6 +71,9 @@ nexfilter/
 
 ## Author
 
-- **Developer Name:** H.G Akila Mashushanka
+- **Author:** H.G Akila Madhushanka
+- **Author URI:** [github.com/akilama471](https://github.com/akilama471)
+- **Plugin URL:** [github.com/akilama471/NexFilter-WooCommerce](https://github.com/akilama471/NexFilter-WooCommerce)
 - **Portfolio:** [akilama471.github.io](https://akilama471.github.io)
 - **Email:** [developer.akila5@gmail.com](mailto:developer.akila5@gmail.com)
+- **Organization:** Nextgenware

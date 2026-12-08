@@ -329,11 +329,19 @@ class NexFilter_Admin {
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Developer Name', 'nexfilter' ); ?></th>
-						<td><?php echo esc_html( 'H.G Akila Mashushanka' ); ?></td>
+						<td><?php echo esc_html( 'H.G Akila Madhushanka' ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'GitHub / Author URI', 'nexfilter' ); ?></th>
+						<td><a href="<?php echo esc_url( 'https://github.com/akilama471' ); ?>" target="_blank" rel="noopener noreferrer">github.com/akilama471</a></td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Developer Portfolio', 'nexfilter' ); ?></th>
 						<td><a href="<?php echo esc_url( 'https://akilama471.github.io' ); ?>" target="_blank" rel="noopener noreferrer">akilama471.github.io</a></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Organization', 'nexfilter' ); ?></th>
+						<td><?php echo esc_html( 'Nextgenware' ); ?></td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Developer Email', 'nexfilter' ); ?></th>
