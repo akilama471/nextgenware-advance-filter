@@ -446,3 +446,32 @@ details[open] > summary.nexfilter-label::after {
 		z-index: 99997;
 	}
 }
+
+.nexfilter-scroll-sentinel {
+	width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 24px 0;
+	min-height: 44px;
+}
+
+.nexfilter-spinner {
+	width: 28px;
+	height: 28px;
+	border: 3px solid var(--nf-border);
+	border-top-color: var(--nf-accent);
+	border-radius: 50%;
+	animation: nf-spin 0.7s linear infinite;
+}
+
+.nexfilter-end-msg {
+	font-size: 0.85rem;
+	color: var(--nf-muted);
+}
+
+@keyframes nf-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

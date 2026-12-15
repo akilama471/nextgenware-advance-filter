@@ -86,9 +86,10 @@ class NexFilter_Admin {
 			'accent_color'       => sanitize_hex_color( $input['accent_color'] ?? '#2563eb' ) ?: '#2563eb',
 			'enable_cache'       => ! empty( $input['enable_cache'] ) ? 1 : 0,
 			'cache_ttl'          => max( 60, absint( $input['cache_ttl'] ?? 3600 ) ),
-			'show_counts'        => ! empty( $input['show_counts'] ) ? 1 : 0,
-			'mobile_drawer'      => ! empty( $input['mobile_drawer'] ) ? 1 : 0,
-			'products_per_page'  => max( 1, min( 48, absint( $input['products_per_page'] ?? 12 ) ) ),
+			'show_counts'           => ! empty( $input['show_counts'] ) ? 1 : 0,
+			'mobile_drawer'         => ! empty( $input['mobile_drawer'] ) ? 1 : 0,
+			'enable_endless_scroll' => ! empty( $input['enable_endless_scroll'] ) ? 1 : 0,
+			'products_per_page'     => max( 1, min( 48, absint( $input['products_per_page'] ?? 12 ) ) ),
 			'show_search'        => ! empty( $input['show_search'] ) ? 1 : 0,
 			'show_categories'    => ! empty( $input['show_categories'] ) ? 1 : 0,
 			'show_brands'        => ! empty( $input['show_brands'] ) ? 1 : 0,
@@ -178,6 +179,10 @@ class NexFilter_Admin {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Mobile Drawer', 'nexfilter' ); ?></th>
 							<td><label><input type="checkbox" name="nexfilter_settings[mobile_drawer]" value="1" <?php checked( ! empty( $settings['mobile_drawer'] ) ); ?> /> <?php esc_html_e( 'Enable slide-out filter drawer on mobile screens', 'nexfilter' ); ?></label></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Endless Scroll', 'nexfilter' ); ?></th>
+							<td><label><input type="checkbox" name="nexfilter_settings[enable_endless_scroll]" value="1" <?php checked( ! empty( $settings['enable_endless_scroll'] ) ); ?> /> <?php esc_html_e( 'Enable endless scroll on Shop, Archive, Category, Brand, and Search pages (replaces pagination buttons)', 'nexfilter' ); ?></label></td>
 						</tr>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Enable Object / Transient Cache', 'nexfilter' ); ?></th>
