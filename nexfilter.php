@@ -3,7 +3,7 @@
  * Plugin Name:       NexFilter
  * Plugin URI:        https://github.com/akilama471/NexFilter-WooCommerce
  * Description:       Lightweight, performance-friendly WooCommerce product filter with a modern premium UI, AJAX filtering, and Redis/Memcached support.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            H.G Akila Madhushanka
  * Author URI:        https://github.com/akilama471
  * Requires at least: 6.0
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NEXFILTER_VERSION', '1.0.0' );
+define( 'NEXFILTER_VERSION', '1.1.0' );
 define( 'NEXFILTER_FILE', __FILE__ );
 define( 'NEXFILTER_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NEXFILTER_URL', plugin_dir_url( __FILE__ ) );
