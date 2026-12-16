@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       NexFilter
+ * Plugin Name:       Nextgenware Advance FIlter
  * Plugin URI:        https://github.com/akilama471/NexFilter-WooCommerce
  * Description:       Lightweight, performance-friendly WooCommerce product filter with a modern premium UI, AJAX filtering, and Redis/Memcached support.
  * Version:           1.1.0
