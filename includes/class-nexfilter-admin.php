@@ -22,22 +22,25 @@ class NexFilter_Admin {
 	 * Register "Nextgenware" top-level menu (if not already registered) and "NexFilter" submenu.
 	 */
 	public static function register_menus(): void {
-		global $admin_page_hooks;
+		$parent_slug = 'nextgenware';
 
-		if ( empty( $admin_page_hooks['nextgenware'] ) ) {
+		if ( empty( menu_page_url( $parent_slug, false ) ) ) {
+			$svg_icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M4.5 16V4h2.6l5.8 8.1V4h2.6v12h-2.6L7.1 7.9V16H4.5z" fill="#2271b1"/></svg>';
+			$icon_url = 'data:image/svg+xml;base64,' . base64_encode( $svg_icon ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+
 			add_menu_page(
 				__( 'Nextgenware', 'nexfilter' ),
 				__( 'Nextgenware', 'nexfilter' ),
 				'manage_options',
-				'nextgenware',
+				$parent_slug,
 				array( __CLASS__, 'render_dashboard' ),
-				'dashicons-filter',
+				$icon_url,
 				58
 			);
 		}
 
 		add_submenu_page(
-			'nextgenware',
+			$parent_slug,
 			__( 'NexFilter Dashboard', 'nexfilter' ),
 			__( 'NexFilter', 'nexfilter' ),
 			'manage_options',
