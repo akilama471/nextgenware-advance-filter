@@ -2,7 +2,7 @@
 
 Lightweight, zero-jQuery, 100% free & open-source WooCommerce product filter plugin with instant AJAX filtering, Redis/Memcached object cache support, and a modern UI.
 
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **License:** GPLv3 or later (`LICENSE`)
 - **Contributors:** `akilama471`, `nextgenware`
 - **Requires:** WordPress `6.0+`, WooCommerce, PHP `7.4+`
@@ -71,6 +71,9 @@ nexfilter/
 
 ## Author
 
-- **Developer Name:** H.G Akila Mashushanka
+- **Author:** H.G Akila Madhushanka
+- **Author URI:** [github.com/akilama471](https://github.com/akilama471)
+- **Plugin URL:** [github.com/akilama471/NexFilter-WooCommerce](https://github.com/akilama471/NexFilter-WooCommerce)
 - **Portfolio:** [akilama471.github.io](https://akilama471.github.io)
 - **Email:** [developer.akila5@gmail.com](mailto:developer.akila5@gmail.com)
+- **Organization:** Nextgenware

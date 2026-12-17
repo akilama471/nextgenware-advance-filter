@@ -4,7 +4,7 @@ Tags: woocommerce, product filter, ajax filter, redis, memcached
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -29,9 +29,12 @@ NexFilter was created to provide a free and open-source WooCommerce product filt
 * **HPOS Compatible:** Full support for WooCommerce High-Performance Order Storage.
 
 = Author =
-* **Developer:** H.G Akila Mashushanka
+* **Author:** H.G Akila Madhushanka
+* **Author URI:** [github.com/akilama471](https://github.com/akilama471)
+* **Plugin URL:** [github.com/akilama471/NexFilter-WooCommerce](https://github.com/akilama471/NexFilter-WooCommerce)
 * **Portfolio:** [akilama471.github.io](https://akilama471.github.io)
 * **Email:** developer.akila5@gmail.com
+* **Organization:** Nextgenware
 
 == Installation ==
 
@@ -41,6 +44,11 @@ NexFilter was created to provide a free and open-source WooCommerce product filt
 4. Add `[nexfilter]` to your shop sidebar or page (or use the Widget, Gutenberg Block, or Elementor Widget).
 
 == Changelog ==
+
+= 1.1.0 =
+* Added context-aware Endless Scroll (Shop, Archive, Category, Brand, Search) with Admin Dashboard toggle.
+* Added Mobile Slide-Out Filter Drawer, Clickable Active Filter Chips, On-Sale Filter, Colour Swatches, Star Rating Filter, and Live Result Count updates.
+* Added granular Attribute Selection, Category/Brand Display Styles (Dropdown/List, Radio/Checkbox, Max Items Scroll), and Dual-Handle Price Slider.
 
 = 1.0.0 =
 * Initial release with AJAX filtering, Redis/Memcached caching, flexible display styles, colour swatches, star rating, on-sale filter, dual-handle price slider, mobile drawer, and Nextgenware dashboard.

@@ -10,6 +10,13 @@ defined( 'ABSPATH' ) || exit;
 class NexFilter_Frontend {
 
 	/**
+	 * Track whether assets have been enqueued.
+	 *
+	 * @var bool
+	 */
+	private static $enqueued = false;
+
+	/**
 	 * Register frontend hooks.
 	 */
 	public static function init(): void {
@@ -29,13 +36,22 @@ class NexFilter_Frontend {
 			remove_action( 'woocommerce_after_shop_loop', 'electro_shop_control_bar_bottom', 90 );
 			remove_action( 'electro_shop_control_bar_bottom', 'woocommerce_pagination', 30 );
 			add_action( 'woocommerce_after_shop_loop', array( __CLASS__, 'render_initial_pagination' ), 10 );
+
+			$settings = get_option( 'nexfilter_settings', array() );
+			if ( ! empty( $settings['enable_endless_scroll'] ) ) {
+				add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+			}
 		}
 	}
 
 	/**
-	 * Render NexFilter pagination on initial page load.
+	 * Render NexFilter pagination on initial page load (skipped when endless scroll is active).
 	 */
 	public static function render_initial_pagination(): void {
+		$settings = get_option( 'nexfilter_settings', array() );
+		if ( ! empty( $settings['enable_endless_scroll'] ) ) {
+			return;
+		}
 		global $wp_query;
 		if ( ! $wp_query instanceof WP_Query ) {
 			return;
@@ -46,9 +62,47 @@ class NexFilter_Frontend {
 	}
 
 	/**
+	 * Collect current Shop/Archive/Category/Brand/Search context for AJAX & Endless Scroll.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function get_initial_context(): array {
+		global $wp_query;
+
+		$context = array(
+			'maxPages'      => ( $wp_query instanceof WP_Query ) ? (int) $wp_query->max_num_pages : 1,
+			'currentPage'   => max( 1, (int) get_query_var( 'paged' ) ),
+			'search'        => is_search() ? get_search_query( false ) : '',
+			'category'      => '',
+			'brand'         => '',
+			'attributeTax'  => '',
+			'attributeTerm' => '',
+		);
+
+		$queried = get_queried_object();
+		if ( $queried instanceof WP_Term ) {
+			if ( 'product_cat' === $queried->taxonomy ) {
+				$context['category'] = $queried->slug;
+			} elseif ( in_array( $queried->taxonomy, array( 'product_brand', 'pwb-brand' ), true ) ) {
+				$context['brand'] = $queried->slug;
+			} elseif ( 0 === strpos( $queried->taxonomy, 'pa_' ) ) {
+				$context['attributeTax']  = $queried->taxonomy;
+				$context['attributeTerm'] = $queried->slug;
+			}
+		}
+
+		return $context;
+	}
+
+	/**
 	 * Enqueue frontend assets only when needed.
 	 */
-	private static function enqueue_assets(): void {
+	public static function enqueue_assets(): void {
+		if ( self::$enqueued ) {
+			return;
+		}
+		self::$enqueued = true;
+
 		$settings = get_option( 'nexfilter_settings', array() );
 		$accent   = sanitize_hex_color( $settings['accent_color'] ?? '#2563eb' ) ?: '#2563eb';
 
@@ -72,9 +126,14 @@ class NexFilter_Frontend {
 			'nexfilter-script',
 			'nexfilterConfig',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'nexfilter_nonce' ),
-				'perPage' => absint( $settings['products_per_page'] ?? 12 ),
+				'ajaxUrl'        => admin_url( 'admin-ajax.php' ),
+				'nonce'          => wp_create_nonce( 'nexfilter_nonce' ),
+				'perPage'        => absint( $settings['products_per_page'] ?? 12 ),
+				'endlessScroll'  => ! empty( $settings['enable_endless_scroll'] ),
+				'initialContext' => self::get_initial_context(),
+				'i18n'           => array(
+					'endOfList' => __( 'No more products to load', 'nexfilter' ),
+				),
 			)
 		);
 	}

@@ -16,34 +16,124 @@ class NexFilter_Admin {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menus' ), 20 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_post_nexfilter_flush_cache', array( __CLASS__, 'handle_flush_cache' ) );
+
+		if ( ! defined( 'NEXTGENWARE_PLUGINS_TAB_REGISTERED' ) ) {
+			define( 'NEXTGENWARE_PLUGINS_TAB_REGISTERED', true );
+			add_filter( 'views_plugins', array( __CLASS__, 'add_nextgenware_plugins_tab' ) );
+			add_action( 'pre_current_active_plugins', array( __CLASS__, 'filter_nextgenware_plugins_list' ) );
+		}
+	}
+
+	/**
+	 * Add "Nextgenware" custom tab to the Plugins screen using views_plugins.
+	 *
+	 * @param array<string, string> $views Existing plugin list views.
+	 * @return array<string, string>
+	 */
+	public static function add_nextgenware_plugins_tab( array $views ): array {
+		if ( isset( $views['nextgenware'] ) ) {
+			return $views;
+		}
+
+		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
+		$count       = 0;
+
+		foreach ( $all_plugins as $plugin_file => $plugin_data ) {
+			if ( self::is_nextgenware_plugin( $plugin_file, $plugin_data ) ) {
+				++$count;
+			}
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$current = isset( $_GET['plugin_status'] ) && 'nextgenware' === sanitize_key( wp_unslash( $_GET['plugin_status'] ) );
+		$class   = $current ? ' class="current" aria-current="page"' : '';
+		$url     = admin_url( 'plugins.php?plugin_status=nextgenware' );
+
+		$views['nextgenware'] = sprintf(
+			'<a href="%s"%s>%s <span class="count">(%d)</span></a>',
+			esc_url( $url ),
+			$class,
+			esc_html__( 'Nextgenware', 'nexfilter' ),
+			$count
+		);
+
+		return $views;
+	}
+
+	/**
+	 * Filter the Plugins list table when the "Nextgenware" tab is active.
+	 */
+	public static function filter_nextgenware_plugins_list(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['plugin_status'] ) || 'nextgenware' !== sanitize_key( wp_unslash( $_GET['plugin_status'] ) ) ) {
+			return;
+		}
+
+		global $wp_list_table;
+		if ( ! is_object( $wp_list_table ) || empty( $wp_list_table->items ) || ! is_array( $wp_list_table->items ) ) {
+			return;
+		}
+
+		$wp_list_table->items = array_filter(
+			$wp_list_table->items,
+			static fn( array $plugin_data, string $plugin_file ): bool => self::is_nextgenware_plugin( $plugin_file, $plugin_data ),
+			ARRAY_FILTER_USE_BOTH
+		);
+	}
+
+	/**
+	 * Check whether a plugin belongs to Nextgenware / Akila Madhushanka.
+	 *
+	 * @param string               $plugin_file Plugin basename.
+	 * @param array<string, mixed> $plugin_data Plugin header data.
+	 * @return bool
+	 */
+	private static function is_nextgenware_plugin( string $plugin_file, array $plugin_data ): bool {
+		if ( defined( 'NEXFILTER_BASENAME' ) && NEXFILTER_BASENAME === $plugin_file ) {
+			return true;
+		}
+
+		$haystack = strtolower(
+			(string) ( $plugin_data['Author'] ?? '' ) . ' ' .
+			(string) ( $plugin_data['AuthorURI'] ?? '' ) . ' ' .
+			(string) ( $plugin_data['PluginURI'] ?? '' )
+		);
+
+		return str_contains( $haystack, 'nextgenware' ) || str_contains( $haystack, 'akilama471' );
 	}
 
 	/**
 	 * Register "Nextgenware" top-level menu (if not already registered) and "NexFilter" submenu.
 	 */
 	public static function register_menus(): void {
-		global $admin_page_hooks;
+		$parent_slug = 'nextgenware';
 
-		if ( empty( $admin_page_hooks['nextgenware'] ) ) {
+		if ( empty( menu_page_url( $parent_slug, false ) ) ) {
+			$svg_icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M4.5 16V4h2.6l5.8 8.1V4h2.6v12h-2.6L7.1 7.9V16H4.5z" fill="#2271b1"/></svg>';
+			$icon_url = 'data:image/svg+xml;base64,' . base64_encode( $svg_icon ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+
 			add_menu_page(
 				__( 'Nextgenware', 'nexfilter' ),
 				__( 'Nextgenware', 'nexfilter' ),
 				'manage_options',
-				'nextgenware',
+				$parent_slug,
 				array( __CLASS__, 'render_dashboard' ),
-				'dashicons-filter',
+				$icon_url,
 				58
 			);
 		}
 
 		add_submenu_page(
-			'nextgenware',
-			__( 'NexFilter Dashboard', 'nexfilter' ),
-			__( 'NexFilter', 'nexfilter' ),
+			$parent_slug,
+			__( 'Advance FIlter', 'nexfilter' ),
+			__( 'Advance FIlter', 'nexfilter' ),
 			'manage_options',
 			'nexfilter',
 			array( __CLASS__, 'render_dashboard' )
 		);
+
+		// Remove auto-generated duplicate first submenu if parent slug differs from plugin slug.
+		remove_submenu_page( $parent_slug, $parent_slug );
 	}
 
 	/**
@@ -86,9 +176,10 @@ class NexFilter_Admin {
 			'accent_color'       => sanitize_hex_color( $input['accent_color'] ?? '#2563eb' ) ?: '#2563eb',
 			'enable_cache'       => ! empty( $input['enable_cache'] ) ? 1 : 0,
 			'cache_ttl'          => max( 60, absint( $input['cache_ttl'] ?? 3600 ) ),
-			'show_counts'        => ! empty( $input['show_counts'] ) ? 1 : 0,
-			'mobile_drawer'      => ! empty( $input['mobile_drawer'] ) ? 1 : 0,
-			'products_per_page'  => max( 1, min( 48, absint( $input['products_per_page'] ?? 12 ) ) ),
+			'show_counts'           => ! empty( $input['show_counts'] ) ? 1 : 0,
+			'mobile_drawer'         => ! empty( $input['mobile_drawer'] ) ? 1 : 0,
+			'enable_endless_scroll' => ! empty( $input['enable_endless_scroll'] ) ? 1 : 0,
+			'products_per_page'     => max( 1, min( 48, absint( $input['products_per_page'] ?? 12 ) ) ),
 			'show_search'        => ! empty( $input['show_search'] ) ? 1 : 0,
 			'show_categories'    => ! empty( $input['show_categories'] ) ? 1 : 0,
 			'show_brands'        => ! empty( $input['show_brands'] ) ? 1 : 0,
@@ -178,6 +269,10 @@ class NexFilter_Admin {
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Mobile Drawer', 'nexfilter' ); ?></th>
 							<td><label><input type="checkbox" name="nexfilter_settings[mobile_drawer]" value="1" <?php checked( ! empty( $settings['mobile_drawer'] ) ); ?> /> <?php esc_html_e( 'Enable slide-out filter drawer on mobile screens', 'nexfilter' ); ?></label></td>
+						</tr>
+						<tr>
+							<th scope="row"><?php esc_html_e( 'Endless Scroll', 'nexfilter' ); ?></th>
+							<td><label><input type="checkbox" name="nexfilter_settings[enable_endless_scroll]" value="1" <?php checked( ! empty( $settings['enable_endless_scroll'] ) ); ?> /> <?php esc_html_e( 'Enable endless scroll on Shop, Archive, Category, Brand, and Search pages (replaces pagination buttons)', 'nexfilter' ); ?></label></td>
 						</tr>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Enable Object / Transient Cache', 'nexfilter' ); ?></th>
@@ -313,37 +408,27 @@ class NexFilter_Admin {
 			</div>
 
 			<div class="nf-tab-panel" data-panel="about">
-				<h3 style="margin-top:0;"><?php esc_html_e( 'About NexFilter', 'nexfilter' ); ?></h3>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Plugin Name', 'nexfilter' ); ?></th>
-						<td><strong>NexFilter</strong></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Version', 'nexfilter' ); ?></th>
-						<td><code><?php echo esc_html( NEXFILTER_VERSION ); ?></code></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'License', 'nexfilter' ); ?></th>
-						<td><?php esc_html_e( 'GPLv3 or later (Free & Open Source)', 'nexfilter' ); ?></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Developer Name', 'nexfilter' ); ?></th>
-						<td><?php echo esc_html( 'H.G Akila Mashushanka' ); ?></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Developer Portfolio', 'nexfilter' ); ?></th>
-						<td><a href="<?php echo esc_url( 'https://akilama471.github.io' ); ?>" target="_blank" rel="noopener noreferrer">akilama471.github.io</a></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Developer Email', 'nexfilter' ); ?></th>
-						<td><a href="mailto:developer.akila5@gmail.com">developer.akila5@gmail.com</a></td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Why NexFilter?', 'nexfilter' ); ?></th>
-						<td><?php esc_html_e( 'Created to provide a fast, lightweight, 100% free & open-source WooCommerce product filter with premium/pro-grade features accessible to everyone.', 'nexfilter' ); ?></td>
-					</tr>
-				</table>
+				<div style="max-width:720px;">
+					<h2><?php echo esc_html( sprintf( 'Nextgenware Advance FIlter v%s', NEXFILTER_VERSION ) ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Free & Open-Source Lightweight WooCommerce Product Filter Plugin.', 'nexfilter' ); ?></p>
+
+					<table class="widefat striped" style="margin:16px 0;">
+						<tbody>
+							<tr><th><?php esc_html_e( 'Plugin Name', 'nexfilter' ); ?></th><td>Nextgenware Advance FIlter</td></tr>
+							<tr><th><?php esc_html_e( 'Version', 'nexfilter' ); ?></th><td><?php echo esc_html( NEXFILTER_VERSION ); ?></td></tr>
+							<tr><th><?php esc_html_e( 'Developer', 'nexfilter' ); ?></th><td>H.G Akila Madhushanka</td></tr>
+							<tr><th><?php esc_html_e( 'Portfolio', 'nexfilter' ); ?></th><td><a href="https://akilama471.github.io" target="_blank" rel="noopener noreferrer">akilama471.github.io</a></td></tr>
+							<tr><th><?php esc_html_e( 'GitHub', 'nexfilter' ); ?></th><td><a href="https://github.com/akilama471" target="_blank" rel="noopener noreferrer">https://github.com/akilama471</a></td></tr>
+							<tr><th><?php esc_html_e( 'Email', 'nexfilter' ); ?></th><td><a href="mailto:developer.akila5@gmail.com">developer.akila5@gmail.com</a></td></tr>
+							<tr><th><?php esc_html_e( 'Organization', 'nexfilter' ); ?></th><td>Nextgenware</td></tr>
+							<tr><th><?php esc_html_e( 'Organization Website', 'nexfilter' ); ?></th><td><a href="https://nextgenware.lk" target="_blank" rel="noopener noreferrer">https://nextgenware.lk</a></td></tr>
+							<tr><th><?php esc_html_e( 'License', 'nexfilter' ); ?></th><td>GNU GPLv3</td></tr>
+						</tbody>
+					</table>
+
+					<h3><?php esc_html_e( 'Why This Plugin Was Created', 'nexfilter' ); ?></h3>
+					<p><?php esc_html_e( 'Created to provide a fast, lightweight, 100% free & open-source WooCommerce product filter with premium/pro-grade features accessible to everyone.', 'nexfilter' ); ?></p>
+				</div>
 			</div>
 
 			<script>
